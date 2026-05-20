@@ -8,7 +8,9 @@ The extension fills the gap between "I can only see text" and "show me what's on
 
 ## Design Principles
 
-1. **No baked-in vision.** The extension captures images, produces diffs, and performs interactions; it does not analyze images. Analysis is delegated to existing tools (`picture-describe`, `describe-this-picture`, or the `read` tool's image-attachment feature). This keeps each tool's responsibility narrow and lets the user choose their preferred analysis backend.
+1. **No baked-in vision.** The extension captures images, produces diffs, and performs interactions; it does not analyze images. Analysis is delegated to existing tools (`picture-describe` or the `read` tool's image-attachment feature). This keeps each tool's responsibility narrow and lets the user choose their preferred analysis backend.
+
+2. **Interaction scope is explicit.** `gui_interact` only works on **web pages** (Playwright headless Chromium). Native desktop apps cannot be interacted with — only captured. This is by design: Playwright is a browser automation tool, not a desktop automation tool.
 
 2. **Dual backend.** Native targets use ImageMagick (`import`, `compare`) and `wmctrl`. Web targets use Playwright (headless Chromium) — no daemon, no uinput, works on Wayland.
 

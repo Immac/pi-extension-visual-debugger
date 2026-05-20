@@ -4,9 +4,9 @@
 [![Pi Extension](https://img.shields.io/badge/pi-extension-purple?style=flat-square)]()
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)]()
 
-**Let your LLM see — and interact with — what it's working on.** Capture and compare any GUI (desktop apps, web pages, settings panels, or the full screen), then feed the results to describe-this-picture for AI-powered visual analysis. For web-based targets, also click, type, and press keys via Playwright.
+**Let your LLM see — and interact with — what it's working on.** Capture and compare any GUI (desktop apps, web pages, settings panels, or the full screen), then feed the results to `picture-describe` for AI-powered visual analysis. For **web-based targets only**, also click, type, and press keys via Playwright (`gui_interact`).
 
-> The LLM doesn't need built-in vision. It captures screenshots using system tools or Playwright, then delegates analysis to existing vision tools.
+> The LLM doesn't need built-in vision. It captures screenshots using system tools or Playwright, then delegates analysis to existing vision tools (`picture-describe`).
 
 ## Features ✨
 
@@ -80,6 +80,8 @@ gui_diff(before=".debugging/capture-before.jpg", after=".debugging/capture-after
 
 ### gui_interact — "Click that button"
 
+> **Scope:** Web pages only (Playwright headless Chromium). Does NOT work on native desktop apps.
+
 ```
 gui_interact(action="click", selector="button#submit", url="https://example.com")
   → ✅ click performed successfully.
@@ -98,20 +100,24 @@ gui_interact(action="key", key="Enter")
 
 ### Web debugging (Playwright — works on Wayland)
 
+Playwright can capture AND interact with web pages:
+
 1. **`gui_capture(context="web", url="...")`** — screenshot the page
-2. **`describe-this-picture`** — find element selectors or coordinates
+2. **`picture-describe images="..." focus="ui-ux"`** — find UI issues
 3. **`gui_interact(action="click", selector="...")`** — interact
 4. **`gui_capture(context="web", ...)`** — capture the new state
 5. **`gui_diff`** — compare before/after
-6. **`describe-this-picture`** on the diff — "what changed?"
+6. **`picture-describe images="..." focus="diff"`** — "what changed?"
 
 ### Native desktop debugging (X11)
 
-1. **`gui_capture(target="screen")`** — screenshot the desktop
-2. **`describe-this-picture`** — analyze UI elements
-3. **Make a change** manually (edit code, tweak settings)
+Desktop apps can only be captured, not interacted with:
+
+1. **`gui_capture(target="screen")`** or **`gui_capture(target="window", name="...")`** — screenshot
+2. **`picture-describe images="..." focus="ui-ux"`** or **`picture-describe images="..." focus="state"`** — analyze
+3. **Make a change** manually (edit code, tweak settings), or ask the user to reproduce the buggy state
 4. **`gui_capture`** again — screenshot the new state
-5. **`gui_diff`** + **`describe-this-picture`** on the diff
+5. **`gui_diff`** + **`picture-describe images="..." focus="diff"`** — verify the fix
 
 ## Architecture 🏗️
 
@@ -142,10 +148,11 @@ pi install . --local
 
 ## Limitations ⚠️
 
+- **gui_interact is web-only** — it uses Playwright (headless Chromium). Native desktop apps (Electron, GTK, Qt, games) cannot be interacted with programmatically — only captured via `gui_capture`.
 - **Native interaction** not supported on Wayland (Wayland security model prevents OS-level input injection).
 - **Window targeting** (gui_capture window mode) is X11-only via wmctrl. On Wayland, only XWayland apps are listed.
 - **Web interaction** requires Playwright to have installed its browser (~175MB Chromium download on first `npm install`).
-- **No built-in OCR** — delegate to `describe-this-picture` for text extraction and element detection.
+- **No built-in OCR** — delegate to `picture-describe` for text extraction and element detection.
 
 ## License
 
